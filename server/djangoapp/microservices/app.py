@@ -22,15 +22,13 @@ def home():
 
 @app.get('/analyze/<input_txt>')
 def analyze_sentiment(input_txt):
-    scores = sia.polarity_scores(input_txt)
-    pos = float(scores['pos'])
-    neg = float(scores['neg'])
-    neu = float(scores['neu'])
-    res = "positive"
-    if neg > pos and neg > neu:
+    # Standard VADER thresholds on the normalized compound score.
+    compound = sia.polarity_scores(input_txt)['compound']
+    res = "neutral"
+    if compound >= 0.05:
+        res = "positive"
+    elif compound <= -0.05:
         res = "negative"
-    elif neu > neg and neu > pos:
-        res = "neutral"
     return json.dumps({"sentiment": res})
 
 
