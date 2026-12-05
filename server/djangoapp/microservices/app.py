@@ -1,6 +1,14 @@
+import json
+import os
+
+import nltk
 from flask import Flask
 from nltk.sentiment import SentimentIntensityAnalyzer
-import json
+
+# Use the bundled VADER lexicon (sentiment/vader_lexicon.zip) so no download
+# is needed when running locally.
+nltk.data.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
 app = Flask("Sentiment Analyzer")
 
 sia = SentimentIntensityAnalyzer()
@@ -14,22 +22,17 @@ def home():
 
 @app.get('/analyze/<input_txt>')
 def analyze_sentiment(input_txt):
-
     scores = sia.polarity_scores(input_txt)
-    print(scores)
     pos = float(scores['pos'])
     neg = float(scores['neg'])
     neu = float(scores['neu'])
     res = "positive"
-    print("pos neg nue ", pos, neg, neu)
-    if (neg > pos and neg > neu):
+    if neg > pos and neg > neu:
         res = "negative"
-    elif (neu > neg and neu > pos):
+    elif neu > neg and neu > pos:
         res = "neutral"
-    res = json.dumps({"sentiment": res})
-    print(res)
-    return res
+    return json.dumps({"sentiment": res})
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(host="0.0.0.0", port=int(os.getenv("PORT", "5050")), debug=True)

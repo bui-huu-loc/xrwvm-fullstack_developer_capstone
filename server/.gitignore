@@ -1,0 +1,4 @@
+djangoenv/
+db.sqlite3
+LOCAL_TEST_CREDENTIALS.txt
+__pycache__/
